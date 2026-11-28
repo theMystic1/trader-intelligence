@@ -4,7 +4,7 @@ import { JournalEntry } from "@/types";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 
-const LIMIT = 5;
+const LIMIT = 50;
 
 const useJournal = () => {
   const srchParams = useSearchParams();

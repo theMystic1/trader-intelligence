@@ -29,3 +29,9 @@ export const useOverviewStats = () => {
 
   return { overviewStats, isLoadingOverviewStats, refetchOverviewStats };
 };
+
+export const useVideo = () => {
+  const { backtestId } = useParams();
+
+  console.log(backtestId);
+};
