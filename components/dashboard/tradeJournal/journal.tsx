@@ -348,6 +348,7 @@ export default function TradingJournalPage() {
                 handleSelectMnth(value.toString())
               }
               value={monthYear.month || monthPrm || ""}
+              label="Select Month"
             />
 
             <CustomDropdown
@@ -362,6 +363,7 @@ export default function TradingJournalPage() {
                 handleSelectYr(value.toString())
               }
               value={yearPrm}
+              label="Select Year"
             />
           </div>
         </div>
