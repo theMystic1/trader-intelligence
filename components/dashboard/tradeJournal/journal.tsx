@@ -75,8 +75,7 @@ export default function TradingJournalPage() {
   const pathname = usePathname();
   const outcome = srchPaarams.get("outcome") ?? "all";
   const srchPrm = srchPaarams.get("search") ?? "";
-  const yearPrm =
-    srchPaarams.get("year") ?? new Date().getFullYear().toString();
+  const yearPrm = srchPaarams.get("year") ?? "";
   const monthPrm = srchPaarams.get("month") ?? "";
   const [filter, setFilter] = useState<Filter>(outcome as Filter);
   const [monthYear, setMonthYear] = useState<{ month: string; year: string }>({

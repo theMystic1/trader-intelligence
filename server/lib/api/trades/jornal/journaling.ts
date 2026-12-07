@@ -42,7 +42,12 @@ export const getJournals = ({
   if (tradeOutcome) params.tradeOutcome = tradeOutcome;
   if (page !== undefined) params.page = page;
   if (search) params.search = search;
-  if (month) params.month = month;
+  if (month) {
+    params.month = month;
+    if (!params.year) {
+      params.year = new Date().getFullYear().toString();
+    }
+  }
   if (year) params.year = year;
 
   return get(`${baseUrl}`, { params });

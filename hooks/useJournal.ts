@@ -12,7 +12,7 @@ const useJournal = () => {
   const outcome = srchParams.get("outcome") ?? "";
   const search = srchParams.get("search") || undefined;
   const month = srchParams.get("month") || undefined;
-  const year = srchParams.get("year") || new Date().getFullYear().toString();
+  const year = srchParams.get("year") || undefined;
 
   const query = useInfiniteQuery({
     queryKey: ["journals", type, outcome, search, month, year],
