@@ -19,6 +19,8 @@ import {
 } from "@/server/lib/api/trades/jornal/journaling";
 import { JOURNAL_SEED } from "@/lib/pair-seed";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import CustomDropdown from "@/components/ui/custom-dropdown";
+import { MONTHS, YEARS } from "@/lib/constants";
 
 export function StatsBar({ entries }: { entries: JournalEntry[] }) {
   const total = entries.length;
@@ -70,29 +72,22 @@ export default function TradingJournalPage() {
   const [saving, setSaving] = useState(false);
   const router = useRouter();
   const srchPaarams = useSearchParams();
-  const outcome = srchPaarams.get("outcome") ?? "all";
-  const [filter, setFilter] = useState<Filter>(outcome as Filter);
   const pathname = usePathname();
+  const outcome = srchPaarams.get("outcome") ?? "all";
+  const srchPrm = srchPaarams.get("search") ?? "";
+  const yearPrm =
+    srchPaarams.get("year") ?? new Date().getFullYear().toString();
+  const monthPrm = srchPaarams.get("month") ?? "";
+  const [filter, setFilter] = useState<Filter>(outcome as Filter);
+  const [monthYear, setMonthYear] = useState<{ month: string; year: string }>({
+    month: "",
+    year: yearPrm,
+  });
 
-  const updateSearch = useMemo(
-    () =>
-      debounce((value: string) => {
-        const params = new URLSearchParams(srchPaarams.toString());
-
-        if (!value) {
-          params.delete("search");
-        } else {
-          params.set("search", value);
-        }
-
-        router.replace(
-          params.toString() ? `${pathname}?${params.toString()}` : pathname,
-          { scroll: false },
-        );
-      }, 400),
-    [srchPaarams, pathname, router],
-  );
-  // const type = srchPaarams.get("type") ?? "";
+  const updateSearch = (value: string) => {
+    setSearch(value);
+  };
+  // console.log(srchPrm);
 
   const updateQueryParams = (outcome: string) => {
     const params = new URLSearchParams(srchPaarams.toString());
@@ -108,6 +103,59 @@ export default function TradingJournalPage() {
       : pathname;
 
     router.replace(newUrl, { scroll: false });
+  };
+
+  const handleSelectYr = (year: string) => {
+    const params = new URLSearchParams(srchPaarams.toString());
+
+    if (!year) {
+      params.delete("year");
+    } else {
+      params.set("year", year);
+    }
+
+    const newUrl = params.toString()
+      ? `${pathname}?${params.toString()}`
+      : pathname;
+
+    router.replace(newUrl, { scroll: false });
+    setMonthYear((prev) => ({ ...prev, year }));
+  };
+
+  const handleSelectMnth = (month: string) => {
+    const params = new URLSearchParams(srchPaarams.toString());
+
+    if (!month) {
+      params.delete("month");
+    } else {
+      params.set("month", month);
+    }
+
+    const newUrl = params.toString()
+      ? `${pathname}?${params.toString()}`
+      : pathname;
+
+    router.replace(newUrl, { scroll: false });
+
+    const monthName = MONTHS.find(
+      (mnth) => mnth.code.toString() === month,
+    )?.month;
+
+    setMonthYear((prev) => ({ ...prev, month: month || "" }));
+  };
+
+  const handleSearch = () => {
+    const params = new URLSearchParams(srchPaarams.toString());
+
+    if (!search) {
+      params.delete("search");
+    } else {
+      params.set("search", search.toUpperCase());
+    }
+    router.replace(
+      params.toString() ? `${pathname}?${params.toString()}` : pathname,
+      { scroll: false },
+    );
   };
 
   const {
@@ -165,16 +213,9 @@ export default function TradingJournalPage() {
   if (isLoadingJournals) return <AdminDashboardSkeleton />;
   if (errorJournals) return <div>Error: {errorJournals.message}</div>;
 
-  const filtered = journals
-    .filter(
-      (e) => filter === "all" || e.tradeOutcome === filter || e.type === filter,
-    )
-    .filter(
-      (e) =>
-        !search ||
-        e.pair.toLowerCase().includes(search.toLowerCase()) ||
-        e.entryCriteria.toLowerCase().includes(search.toLowerCase()),
-    );
+  const filtered = journals.filter(
+    (e) => filter === "all" || e.tradeOutcome === filter || e.type === filter,
+  );
 
   // console.log(hasNextPage);
 
@@ -224,45 +265,104 @@ export default function TradingJournalPage() {
         {journals?.length > 0 ? <StatsBar entries={journals} /> : null}
 
         {/* ── Filters ── */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-4">
-          <div className="flex items-center gap-2 bg-[#131620] border border-[#1e2a3a] rounded-lg h-9 px-3 flex-1 sm:flex-none sm:w-56">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#4b5563"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.35-4.35" />
-            </svg>
-            <input
-              value={search ?? ""}
-              onChange={(e) => {
-                updateSearch(e.target.value);
-                setSearch(e.target.value);
-              }}
-              placeholder="Search pair..."
-              className="flex-1 bg-transparent text-sm text-gray-200 placeholder-gray-600 outline-none"
-            />
-          </div>
-          <div className="flex gap-0 bg-[#131620] border border-[#1e2a3a] rounded-lg overflow-hidden">
-            {(["all", "TP", "SL", "BE"] as Filter[]).map((f) => (
-              <button
-                key={f}
-                className={`px-3 py-2 text-xs font-semibold transition-colors ${
-                  outcome === f
-                    ? "bg-blue-600 text-white"
-                    : "text-gray-500 hover:text-gray-300"
-                }`}
-                onClick={() =>
-                  f === "all" ? updateQueryParams("") : updateQueryParams(f)
-                }
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
+          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+            <div className="flex items-center gap-2 bg-[#131620] border border-[#1e2a3a] rounded-lg h-9 px-3 flex-1 sm:flex-none sm:w-56">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#4b5563"
+                strokeWidth="2"
               >
-                {f === "all" ? "All" : f}
-              </button>
-            ))}
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <input
+                value={search ?? ""}
+                onChange={(e) => {
+                  updateSearch(e.target.value);
+                  setSearch(e.target.value);
+                }}
+                placeholder="Search pair..."
+                className="flex-1 bg-transparent text-sm text-gray-200 placeholder-gray-600 outline-none uppercase"
+              />
+              {search?.length > 0 && srchPrm !== search.toUpperCase() ? (
+                <button
+                  className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-1 py-2.5 rounded-lg transition-colors"
+                  onClick={handleSearch}
+                >
+                  search
+                </button>
+              ) : search?.length > 0 && srchPrm === search.toUpperCase() ? (
+                <button
+                  className="bg-[#131620] border border-[#1e2a3a] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors"
+                  onClick={() => {
+                    updateSearch("");
+                    setSearch("");
+                    const params = new URLSearchParams(srchPaarams.toString());
+                    params.delete("search");
+                    router.replace(
+                      params.toString()
+                        ? `${pathname}?${params.toString()}`
+                        : pathname,
+                      { scroll: false },
+                    );
+                  }}
+                >
+                  X
+                </button>
+              ) : null}
+            </div>
+
+            <div className="flex gap-0 bg-[#131620] border border-[#1e2a3a] rounded-lg overflow-hidden">
+              {(["all", "TP", "SL", "BE"] as Filter[]).map((f) => (
+                <button
+                  key={f}
+                  className={`px-3 py-2 text-xs font-semibold transition-colors ${
+                    outcome === f
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-500 hover:text-gray-300"
+                  }`}
+                  onClick={() =>
+                    f === "all" ? updateQueryParams("") : updateQueryParams(f)
+                  }
+                >
+                  {f === "all" ? "All" : f}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 mb-4 max-w-full sm:w-1/2">
+            <CustomDropdown
+              options={
+                MONTHS?.map((mnth) => ({
+                  label: mnth.month,
+                  value: mnth.code,
+                })) || []
+              }
+              placeholder="Select Month"
+              onChange={(value: string | number) =>
+                handleSelectMnth(value.toString())
+              }
+              value={monthYear.month || monthPrm || ""}
+            />
+
+            <CustomDropdown
+              options={
+                YEARS?.map((yr) => ({
+                  label: yr.toString(),
+                  value: yr.toString(),
+                })) || []
+              }
+              placeholder="Select Year"
+              onChange={(value: string | number) =>
+                handleSelectYr(value.toString())
+              }
+              value={yearPrm}
+            />
           </div>
         </div>
 

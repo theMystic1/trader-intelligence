@@ -69,6 +69,12 @@ const journalSchema = new Schema<TradingJournalype>(
   },
 );
 
+journalSchema.index({
+  userId: 1,
+  pair: 1,
+  date: 1,
+});
+
 const TradingJournal: Model<TradingJournalype> =
   mongoose.models.TradingJournal ||
   mongoose.model<TradingJournalype>("TradingJournal", journalSchema);

@@ -1087,3 +1087,65 @@ export const MOCKDashboard: DashboardData = {
   streaks: { currentWinStreak: 3, bestWinStreak: 7, currentLossStreak: 0 },
   planCount: 2,
 };
+
+const Months = [
+  {
+    code: "",
+    month: "All",
+  },
+  {
+    code: 1,
+    month: "January",
+  },
+  {
+    code: 2,
+    month: "February",
+  },
+  {
+    code: 3,
+    month: "March",
+  },
+  {
+    code: 4,
+    month: "April",
+  },
+  {
+    code: 5,
+    month: "May",
+  },
+  {
+    code: 6,
+    month: "June",
+  },
+  {
+    code: 7,
+    month: "July",
+  },
+  {
+    code: 8,
+    month: "August",
+  },
+  {
+    code: 9,
+    month: "September",
+  },
+  {
+    code: 10,
+    month: "October",
+  },
+  {
+    code: 11,
+    month: "November",
+  },
+  {
+    code: 12,
+    month: "December",
+  },
+];
+
+const YEAR = Array.from(
+  { length: new Date().getFullYear() - 2025 + 1 },
+  (_, i) => 2025 + i,
+);
+export const MONTHS = Months;
+export const YEARS = YEAR;

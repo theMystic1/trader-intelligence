@@ -28,40 +28,41 @@ export async function getJournals(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const connected = await dbConnect();
+    await dbConnect();
 
     const queryString = Object.fromEntries(searchParams.entries());
 
     const page = Number(queryString.page) || 1;
     const limit = Number(queryString.limit) || 20;
-    const skip = (page - 1) * limit;
 
-    // Base query
     const baseQuery = TradingJournal.find({
       userId: (req as any)?.user?._id,
     });
 
+    // Search by pair
     if (queryString.search) {
       baseQuery.find({
-        $or: [
-          { pair: { $regex: queryString.search, $options: "i" } },
-          { entryCriteria: { $regex: queryString.search, $options: "i" } },
-        ],
+        pair: {
+          $regex: queryString.search,
+          $options: "i",
+        },
       });
     }
 
-    // Apply APIFeatures
+    // Apply API features
     const features = new APIFeatures(baseQuery as any, queryString)
       .filter()
+      .dateRange("date") // Change to your actual date field
       .sort()
       .limitFields()
       .paginate();
 
     const journals = await features.query;
 
-    // 🔥 Count total documents (with filters applied)
-    const countQuery = TradingJournal.find(features.query.getQuery());
-    const total = await countQuery.countDocuments();
+    // Count all matching documents
+    const total = await TradingJournal.countDocuments(
+      features.query.getQuery(),
+    );
 
     const hasNext = page * limit < total;
 

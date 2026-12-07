@@ -11,9 +11,11 @@ const useJournal = () => {
   const type = srchParams.get("type") ?? "";
   const outcome = srchParams.get("outcome") ?? "";
   const search = srchParams.get("search") || undefined;
+  const month = srchParams.get("month") || undefined;
+  const year = srchParams.get("year") || new Date().getFullYear().toString();
 
   const query = useInfiniteQuery({
-    queryKey: ["journals", type, outcome, search],
+    queryKey: ["journals", type, outcome, search, month, year],
     queryFn: ({ pageParam = 1 }) =>
       getJournals({
         type: String(type),
@@ -21,6 +23,8 @@ const useJournal = () => {
         page: pageParam,
         limit: LIMIT,
         search,
+        month,
+        year,
       }),
     initialPageParam: 1,
     // APIFeatures returns { data, pagination: { hasNext, curPage } }

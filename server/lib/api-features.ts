@@ -18,7 +18,15 @@ class APIFeatures<T extends Document> {
   filter() {
     const queryObj: Record<string, any> = { ...this.queryString };
 
-    const excludedFields = ["page", "sort", "limit", "fields"];
+    const excludedFields = [
+      "page",
+      "sort",
+      "limit",
+      "fields",
+      "search",
+      "year",
+      "month",
+    ];
     excludedFields.forEach((field) => delete queryObj[field]);
 
     // convert operators: gte, gt, lte, lt → $gte etc.
@@ -105,6 +113,55 @@ class APIFeatures<T extends Document> {
       hasNext: curPage < lastPage,
       hasPrev: curPage > 1,
     };
+  }
+
+  dateRange(dateField: string = "date") {
+    const { year, month } = this.queryString;
+
+    if (!year && !month) return this;
+
+    const dateFilter: Record<string, Date> = {};
+
+    if (year) {
+      const parsedYear = Number(year);
+
+      if (
+        !Number.isInteger(parsedYear) ||
+        parsedYear < 1900 ||
+        parsedYear > 9999
+      ) {
+        throw new Error("Invalid year");
+      }
+
+      if (month) {
+        const parsedMonth = Number(month);
+
+        if (
+          !Number.isInteger(parsedMonth) ||
+          parsedMonth < 1 ||
+          parsedMonth > 12
+        ) {
+          throw new Error("Invalid month");
+        }
+
+        dateFilter.$gte = new Date(Date.UTC(parsedYear, parsedMonth - 1, 1));
+
+        dateFilter.$lt = new Date(Date.UTC(parsedYear, parsedMonth, 1));
+      } else {
+        // Filter entire year
+        dateFilter.$gte = new Date(Date.UTC(parsedYear, 0, 1));
+
+        dateFilter.$lt = new Date(Date.UTC(parsedYear + 1, 0, 1));
+      }
+
+      this.query = this.query.find({
+        [dateField]: dateFilter,
+      });
+    } else if (month) {
+      throw new Error("Year is required when filtering by month");
+    }
+
+    return this;
   }
 }
 

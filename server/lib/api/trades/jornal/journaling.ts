@@ -25,12 +25,16 @@ export const getJournals = ({
   page,
   limit = 100,
   search,
+  month,
+  year,
 }: {
   type?: string;
   tradeOutcome?: string;
   page?: number;
   limit?: number;
   search?: string;
+  month?: string;
+  year?: string;
 }) => {
   const params: Record<string, any> = { limit };
 
@@ -38,6 +42,8 @@ export const getJournals = ({
   if (tradeOutcome) params.tradeOutcome = tradeOutcome;
   if (page !== undefined) params.page = page;
   if (search) params.search = search;
+  if (month) params.month = month;
+  if (year) params.year = year;
 
   return get(`${baseUrl}`, { params });
 };
