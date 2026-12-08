@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { UploadedImage } from "./lib/cloudflare/uploadImage";
 
 export type UserType = {
   _id?: string;
@@ -160,6 +161,7 @@ export type TradingJournalype = {
   feelings?: string[];
   note?: string;
   userId?: string;
+  chartImages?: UploadedImage[];
 };
 
 export interface FormState {
@@ -202,6 +204,7 @@ export interface JournalEntry {
   feelings: string[];
   note: string;
   createdAt?: string;
+  chartImages?: UploadedImage[];
 }
 
 export interface DashboardData {

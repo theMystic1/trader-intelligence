@@ -1,4 +1,5 @@
 import { DashboardData, FormState, JournalEntry, Trade } from "@/types";
+import { UploadedImage } from "./cloudflare/uploadImage";
 
 export const tradeFeatures = [
   {
@@ -901,6 +902,7 @@ export const INITIAL_FORM: FormState = {
   rightDeeds: [],
   feelings: [],
   note: "",
+  // chartImages: [],
 };
 
 export const FORM_STEPS = ["Trade Info", "Execution", "Psychology", "Notes"];

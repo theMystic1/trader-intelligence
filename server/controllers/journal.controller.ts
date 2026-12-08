@@ -8,6 +8,7 @@ export async function createJournal(req: NextRequest) {
   try {
     const connected = await dbConnect();
     const body = await req.json();
+    // console.log(body);
 
     const journal = await TradingJournal.create({
       ...body,

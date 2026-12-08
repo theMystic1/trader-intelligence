@@ -21,6 +21,8 @@ import { JOURNAL_SEED } from "@/lib/pair-seed";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import CustomDropdown from "@/components/ui/custom-dropdown";
 import { MONTHS, YEARS } from "@/lib/constants";
+import ImagePicker from "@/components/ui/image-picker";
+import { UploadedImage } from "@/lib/cloudflare/uploadImage";
 
 export function StatsBar({ entries }: { entries: JournalEntry[] }) {
   const total = entries.length;
@@ -82,6 +84,7 @@ export default function TradingJournalPage() {
     month: "",
     year: yearPrm,
   });
+  const [images, setImages] = useState<UploadedImage[]>([]);
 
   const updateSearch = (value: string) => {
     setSearch(value);
@@ -185,10 +188,14 @@ export default function TradingJournalPage() {
   const handleSave = async (form: FormState) => {
     try {
       setSaving(true);
-      await createJournal({ ...form } as JournalEntry);
+      await createJournal({
+        ...form,
+        ...(images?.length ? { chartImages: images } : {}),
+      } as JournalEntry);
       await refetchJournals();
       toast.success("Trade journal entry saved successfully");
       setShowForm(false);
+      setImages([]);
     } catch (error) {
       toast.error(toApiError(error).message);
     } finally {
@@ -428,6 +435,8 @@ export default function TradingJournalPage() {
           onClose={() => setShowForm(false)}
           onSave={handleSave}
           saving={saving}
+          images={images}
+          setImages={setImages}
         />
       </Modal>
 

@@ -63,6 +63,15 @@ const journalSchema = new Schema<TradingJournalype>(
       type: String,
       default: "",
     },
+    chartImages: {
+      type: [
+        {
+          key: { type: String, required: true },
+          url: { type: String, required: true },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -76,7 +85,7 @@ journalSchema.index({
 });
 
 const TradingJournal: Model<TradingJournalype> =
-  mongoose.models.TradingJournal ||
+  (mongoose.models.TradingJournal as Model<TradingJournalype>) ||
   mongoose.model<TradingJournalype>("TradingJournal", journalSchema);
 
 export default TradingJournal;

@@ -1,5 +1,6 @@
 import { FEELINGS_OPTIONS } from "@/lib/constants";
 import { JournalEntry, Session, TradeOutcome, TradeType } from "@/types";
+import Image from "next/image";
 import { useState } from "react";
 
 export function FieldLabel({ children }: { children: React.ReactNode }) {
@@ -267,7 +268,7 @@ export function EntryCard({
   return (
     <button
       onClick={onSelect}
-      className={`w-full text-left bg-[#131620] border border-[#1e2a3a] border-l-2 ${outcomeColor[entry.tradeOutcome]} rounded-xl p-4 hover:bg-[#1a2030] hover:border-[#2a3a50] transition-all group`}
+      className={`w-full text-left bg-[#131620] border border-[#1e2a3a] border-l-2 ${outcomeColor[entry.tradeOutcome]} rounded-xl p-4 hover:bg-[#1a2030] hover:border-[#2a3a50] transition-all group relative`}
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-2 flex-wrap">
@@ -354,6 +355,9 @@ export function EntryDetail({
   entry: JournalEntry;
   onClose: () => void;
 }) {
+  const images = entry?.chartImages || [];
+  const [viewImageId, setViewImageId] = useState<string | null>(null);
+
   return (
     <div className=" rounded-2xl overflow-hidden flex flex-col h-full">
       {/* Header */}
@@ -441,7 +445,44 @@ export function EntryDetail({
             {entry.tradeManagement}
           </p>
         </div>
+        {images?.length && (
+          <div>
+            <FieldLabel>Chart Images</FieldLabel>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {images.map((image) => (
+                <div
+                  key={image.key}
+                  className={`group aspect-square overflow-hidden rounded-lg border transition-all duration-600 ease-in-out ${
+                    viewImageId === image.key
+                      ? "absolute inset-0 z-50"
+                      : "relative"
+                  }`}
+                >
+                  <Image
+                    src={image.url}
+                    alt="Uploaded image"
+                    fill
+                    // sizes="(max-width: 640px) 50vw, 25vw"
+                    className="object-cover"
+                  />
 
+                  <button
+                    type="button"
+                    className="absolute right-2 top-2 rounded-full bg-black/70 px-2 py-1 text-xs text-white opacity-100 transition hover:bg-red-600"
+                    aria-label="View image"
+                    onClick={() => {
+                      setViewImageId(
+                        viewImageId === image.key ? null : image.key,
+                      );
+                    }}
+                  >
+                    {viewImageId === image.key ? "close" : "View"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {/* Mistakes */}
         {entry.mistakes.length > 0 && (
           <div>

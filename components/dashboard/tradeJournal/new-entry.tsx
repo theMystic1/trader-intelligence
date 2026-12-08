@@ -9,21 +9,28 @@ import {
 } from "./others";
 import { FormState, TradeOutcome, TradeType } from "@/types";
 import { FORM_STEPS, INITIAL_FORM } from "@/lib/constants";
+import { UploadedImage } from "@/lib/cloudflare/uploadImage";
+import ImagePicker from "@/components/ui/image-picker";
 
 export default function NewEntryForm({
   onClose,
   onSave,
   saving,
+  images,
+  setImages,
 }: {
   onClose: () => void;
   onSave: (entry: FormState) => void;
   saving: boolean;
+  images: UploadedImage[];
+  setImages: (images: UploadedImage[]) => void;
 }) {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<
     Partial<Record<keyof FormState, string>>
   >({});
+  const [isSaving, setIsSaving] = useState(false);
 
   const set =
     <K extends keyof FormState>(key: K) =>
@@ -273,6 +280,20 @@ export default function NewEntryForm({
         {step === 3 && (
           <>
             <div>
+              <FieldLabel>Chart Images</FieldLabel>
+
+              <div className="space-y-5">
+                <ImagePicker
+                  multiple
+                  maxFiles={2}
+                  value={images}
+                  onChange={setImages}
+                  setIsSaving={setIsSaving}
+                />
+              </div>
+            </div>
+
+            <div>
               <FieldLabel>Additional Notes</FieldLabel>
               <TextareaInput
                 value={form.note}
@@ -356,6 +377,7 @@ export default function NewEntryForm({
             type="button"
             onClick={() => onSave(form)}
             className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors"
+            disabled={saving || isSaving}
           >
             {saving ? (
               <>
