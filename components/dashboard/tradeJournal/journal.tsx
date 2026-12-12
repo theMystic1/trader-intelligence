@@ -443,7 +443,7 @@ export default function TradingJournalPage() {
       <Modal
         isOpen={showJournal}
         onClose={() => setShowJournal(false)}
-        title="Backtest Trade Details"
+        title="Journal Trade Details"
       >
         <EntryDetail entry={selected!} onClose={() => setShowJournal(false)} />
       </Modal>
